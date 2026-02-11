@@ -8,6 +8,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Health check route (so "/" works)
+app.get("/", (req, res) => {
+  res.send("Weather API backend is running");
+});
+
 app.get("/weather", async (req, res) => {
   try {
     const location = req.query.location;
@@ -17,7 +22,7 @@ app.get("/weather", async (req, res) => {
     }
 
     const response = await axios.get(
-      "http://api.weatherapi.com/v1/current.json",
+      "https://api.weatherapi.com/v1/current.json",
       {
         params: {
           key: process.env.WEATHER_API_KEY,
@@ -29,22 +34,25 @@ app.get("/weather", async (req, res) => {
 
     const data = response.data;
 
-   res.json({
-  city: data.location.name,
-  temperature: data.current.temp_c,
-  condition: data.current.condition.text,
-  icon: data.current.condition.icon,
-  humidity: data.current.humidity,
-  windSpeed: data.current.wind_kph,
-  feelsLike: data.current.feelslike_c,
-});
-
+    res.json({
+      city: data.location.name,
+      temperature: data.current.temp_c,
+      condition: data.current.condition.text,
+      icon: data.current.condition.icon,
+      humidity: data.current.humidity,
+      windSpeed: data.current.wind_kph,
+      feelsLike: data.current.feelslike_c,
+    });
 
   } catch (error) {
+    console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Failed to fetch weather" });
   }
 });
 
-app.listen(process.env.PORT, () =>
-  console.log(`Server running on http://localhost:${process.env.PORT}`)
-);
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
