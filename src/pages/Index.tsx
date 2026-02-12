@@ -5,6 +5,8 @@ import CurrentWeatherCard from "@/components/CurrentWeatherCard";
 import Footer from "@/components/Footer";
 import heroBg from "@/assets/hero-bg.jpg";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const Index = () => {
   const [weatherData, setWeatherData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -15,16 +17,17 @@ const Index = () => {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`/weather?location=${city}`);
+      const response = await fetch(
+        `${API_URL}/weather?location=${city}`
+      );
 
       if (!response.ok) {
         throw new Error("City not found");
       }
 
       const data = await response.json();
-
-      // backend already sends correct structure
       setWeatherData(data);
+
     } catch (err) {
       console.error("Error fetching weather:", err);
       setError("Could not fetch weather data.");
@@ -35,14 +38,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      {/* Background Image */}
-   <img
-  src={heroBg}
-  alt="background"
-  className="fixed inset-0 -z-10 w-full h-full object-cover opacity-20"
-/>
 
-
+      <img
+        src={heroBg}
+        alt="background"
+        className="fixed inset-0 -z-10 w-full h-full object-cover opacity-20"
+      />
 
       <Header />
 
@@ -67,7 +68,6 @@ const Index = () => {
           </p>
         )}
 
-        {/*  CORRECT WAY */}
         {weatherData && !loading && (
           <CurrentWeatherCard data={weatherData} />
         )}
@@ -79,3 +79,5 @@ const Index = () => {
 };
 
 export default Index;
+
+
